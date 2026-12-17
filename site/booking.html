@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a service</title><link rel="stylesheet" href="styles.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><a href="index.html">Service booking (practice project)</a></header>
+<main id="main"><h1>Book a service</h1><p>All fields are required. Use a made-up name.</p>
+<div id="summary" role="alert"></div>
+<form id="form" novalidate>
+<label for="service">Service</label><select id="service" aria-describedby="service-error"><option value="">Choose a service</option></select><p class="error" id="service-error"></p>
+<label for="customer">Your name</label><input id="customer" autocomplete="off" aria-describedby="customer-error"><p class="error" id="customer-error"></p>
+<label for="date">Date</label><input id="date" type="date" aria-describedby="date-error"><p class="error" id="date-error"></p>
+<label for="time">Time</label><select id="time" aria-describedby="time-error"><option value="">Choose a time</option><option>09:00</option><option>11:00</option><option>15:30</option></select><p class="error" id="time-error"></p>
+<button id="send">Check booking</button></form>
+<p id="result" role="status"></p><p><a href="index.html">Back to all services</a></p>
+<script>
+const services = {"SERVICE-0001": {"name": "Sample A", "slot": "11:00"}, "SERVICE-0002": {"name": "Sample B", "slot": "11:00"}, "SERVICE-0003": {"name": "Sample C", "slot": "09:00"}, "SERVICE-0004": {"name": "Sample B", "slot": "15:30"}, "SERVICE-0005": {"name": "Sample C", "slot": "11:00"}, "SERVICE-0006": {"name": "Sample C", "slot": "11:00"}, "SERVICE-0007": {"name": "Sample C", "slot": "11:00"}, "SERVICE-0008": {"name": "Sample C", "slot": "11:00"}, "SERVICE-0009": {"name": "Sample A", "slot": "11:00"}, "SERVICE-0010": {"name": "Sample B", "slot": "15:30"}, "SERVICE-0011": {"name": "Sample C", "slot": "15:30"}, "SERVICE-0012": {"name": "Sample C", "slot": "11:00"}, "SERVICE-0013": {"name": "Sample C", "slot": "09:00"}, "SERVICE-0014": {"name": "Sample B", "slot": "11:00"}, "SERVICE-0015": {"name": "Sample C", "slot": "09:00"}, "SERVICE-0016": {"name": "Sample C", "slot": "15:30"}, "SERVICE-0017": {"name": "Sample C", "slot": "11:00"}, "SERVICE-0018": {"name": "Sample A", "slot": "15:30"}, "SERVICE-0019": {"name": "Sample B", "slot": "15:30"}, "SERVICE-0020": {"name": "Sample A", "slot": "15:30"}, "SERVICE-0021": {"name": "Sample C", "slot": "15:30"}, "SERVICE-0022": {"name": "Sample A", "slot": "11:00"}, "SERVICE-0023": {"name": "Sample B", "slot": "09:00"}, "SERVICE-0024": {"name": "Sample A", "slot": "15:30"}};
+const $ = id => document.getElementById(id);
+for (const [id, s] of Object.entries(services)) $("service").add(new Option(`${s.name} (${id}), ${s.slot}`, id));
+const wanted = new URLSearchParams(location.search).get("service");
+if (Object.hasOwn(services, wanted)) $("service").value = wanted;
+$("send").disabled = !Object.keys(services).length;
+const pad = n => String(n).padStart(2, "0");
+const now = new Date(), today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+$("date").min = today;
+const checks = {
+  service: v => v ? "" : "Choose a service from the list.",
+  customer: v => !v ? "Enter your name." : /^\p{L}[\p{L}\p{M} .'-]{1,49}$/u.test(v) ? "" : "Use 2 to 50 characters: letters, spaces, full stops, apostrophes or hyphens.",
+  date: v => !v ? "Enter a complete, real date." : v < today ? "Choose today or a later date." : "",
+  time: v => { const s = services[$("service").value];
+    return !v ? "Choose a time." : s && v !== s.slot ? `This service is only available at ${s.slot}. Choose ${s.slot}.` : ""; }
+};
+$("form").addEventListener("input", () => $("result").textContent = "");
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const bad = [];
+  for (const [id, check] of Object.entries(checks)) {
+    const msg = check($(id).value.trim());
+    $(id + "-error").textContent = msg;
+    $(id).setAttribute("aria-invalid", !!msg);
+    if (msg) bad.push(id);
+  }
+  $("summary").textContent = bad.length ? `Fix ${bad.length} field(s) below.` : "";
+  $("result").textContent = bad.length ? "" : "Booking details are valid. This is a demo, so nothing was sent or saved.";
+  if (bad.length) $(bad[0]).focus();
+});
+</script></main>
+<footer>All data is synthetic. Booking is a demo: nothing is sent or saved. The price currency is not specified in the source.</footer></body></html>

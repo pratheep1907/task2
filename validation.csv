@@ -1,0 +1,6 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input: electrical wiring repair,Page shows: Details accepted,"Details accepted: Electrical wiring repair (SERVICE-9101) on 2026-12-18 at 11:00. This is a demo, so nothing was sent or saved.",Pass,tests/T01.png
+T02,All fields empty,Page shows: Fix 5 fields,"Fix 5 fields to continue. | Choose a service from the list. | Enter a full date. | Choose a time. | Enter a name of 2 to 50 letters. Spaces, dots, hyphens and apostrophes are allowed. | Describe the problem in 10 to 200 characters.",Pass,tests/T02.png
+T03,Wrong time for service (09:00),Page shows: only available at 11:00,Fix 1 field to continue. | This service is only available at 11:00. Choose 11:00.,Pass,tests/T03.png
+T04,Past date,Page shows: from tomorrow,Fix 1 field to continue. | Choose a date from tomorrow onwards.,Pass,tests/T04.png
+T05,Phone width 360 px,Page width 360,Page width 360,Pass,tests/T05.png

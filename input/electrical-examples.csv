@@ -1,0 +1,4 @@
+service_id,name,duration_min,price,available_slot
+SERVICE-9101,Electrical wiring repair,60,500,11:00
+SERVICE-9102,Ceiling fan installation,45,350,09:00
+SERVICE-9103,Switchboard inspection,30,250,15:30
